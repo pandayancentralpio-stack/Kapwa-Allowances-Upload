@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kapwa Allowances For Upload | Pandayan Superstores, Inc.</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- GLOBAL LOADING OVERLAY -->
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loadingText">Pinoproseso, sandali lang...</p>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- =======================================================================
+       1. LOGIN VIEW
+       ======================================================================= -->
+  <section id="loginSection" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand-badge">PANDAYAN SUPERSTORES, INC.</div>
+        <h1>Kapwa Allowances For Upload</h1>
+        <p>Centralized Request, Pre-Audit &amp; Payroll Upload Portal</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Ilagay ang iyong username" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPin">PIN / Password</label>
+          <input type="password" id="loginPin" placeholder="••••" required autocomplete="current-password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Mag-login sa Portal</button>
+      </form>
+
+      <div class="login-footer">
+        <button type="button" id="loginThemeToggle" class="btn-link">🌓 Switch Theme</button>
+        <span>Tilap ng Pagsusuri Central (Central PIO)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       2. MAIN APPLICATION PORTAL
+       ======================================================================= -->
+  <div id="appContainer" class="app-container hidden">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="navbar">
+      <div class="navbar-brand">
+        <div class="brand-title">
+          <span class="brand-tag">PANDAYAN</span>
+          <h2>Kapwa Allowances Portal</h2>
+        </div>
+      </div>
+
+      <div class="navbar-actions">
+        <button type="button" id="btnViewSummary" class="btn btn-nav" title="Profit Sharing Expense Summary">
+          📊 Profit Sharing Summary
+        </button>
+        <button type="button" id="btnViewAuditTrail" class="btn btn-nav" title="Immutable Audit Logs">
+          🛡️ Audit Trail
+        </button>
+        <button type="button" id="themeToggle" class="btn btn-icon" title="Toggle Daylight / Dark Mode">
+          🌓
+        </button>
+        <div class="user-pill">
+          <span id="navUserName">User</span>
+          <span id="navUserRole" class="role-badge">Role</span>
+        </div>
+        <button type="button" id="btnLogout" class="btn btn-outline-light btn-sm">Logout</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- KPI SUMMARY CARDS -->
+      <section class="kpi-grid">
+        <div class="kpi-card kpi-pending" data-filter-status="For Central PIO Audit">
+          <span class="kpi-label">For Central PIO Audit</span>
+          <strong class="kpi-count" id="kpiPendingCount">0</strong>
+          <span class="kpi-amount" id="kpiPendingAmount">₱0.00</span>
+        </div>
+        <div class="kpi-card kpi-approved" data-filter-status="Approved for Upload">
+          <span class="kpi-label">Approved for Upload</span>
+          <strong class="kpi-count" id="kpiApprovedCount">0</strong>
+          <span class="kpi-amount" id="kpiApprovedAmount">₱0.00</span>
+        </div>
+        <div class="kpi-card kpi-uploaded" data-filter-status="Uploaded">
+          <span class="kpi-label">Uploaded (Completed)</span>
+          <strong class="kpi-count" id="kpiUploadedCount">0</strong>
+          <span class="kpi-amount" id="kpiUploadedAmount">₱0.00</span>
+        </div>
+        <div class="kpi-card kpi-returned" data-filter-status="Returned / Rejected">
+          <span class="kpi-label">Returned / Rejected</span>
+          <strong class="kpi-count" id="kpiReturnedCount">0</strong>
+          <span class="kpi-amount" id="kpiReturnedAmount">₱0.00</span>
+        </div>
+      </section>
+
+      <!-- HR REQUEST / RESUBMIT FORM CARD (Visible for HR & Admin) -->
+      <section id="requestFormCard" class="card form-section">
+        <div class="card-header">
+          <div>
+            <h3 id="formCardTitle">➕ Mag-encode ng Bagong Allowance Request</h3>
+            <p class="card-subtitle">Piliin ang Kapwa sa listahan o mag-type ng bagong pangalan kung wala pa sa dropdown.</p>
+          </div>
+          <button type="button" id="btnCancelEdit" class="btn btn-secondary btn-sm hidden">
+            ✖ Kanselahin ang Edit
+          </button>
+        </div>
+
+        <form id="allowanceForm" class="grid-form">
+          <input type="hidden" id="editControlId" value="" />
+
+          <!-- Kapwa Name (Searchable Datalist + Auto-Add if New) -->
+          <div class="form-group">
+            <label for="kapwaName">Pangalan ng Kapwa <span class="req">*</span></label>
+            <input type="text" id="kapwaName" list="kapwaList" placeholder="-- Pumili o mag-type ng pangalan --" required autocomplete="off" />
+            <datalist id="kapwaList"></datalist>
+            <small class="field-hint">Kapag bagong pangalan, automatic itong madadagdag sa Look_Up list.</small>
+          </div>
+
+          <!-- Branch / Tilap / Kawan -->
+          <div class="form-group">
+            <label for="branchCode">Branch / Tilap / Kawan <span class="req">*</span></label>
+            <input type="text" id="branchCode" list="branchList" placeholder="-- Piliin ang Branch / Tilap / Kawan --" required autocomplete="off" />
+            <datalist id="branchList"></datalist>
+          </div>
+
+          <!-- Allowance Type -->
+          <div class="form-group">
+            <label for="allowanceType">Uri ng Allowance <span class="req">*</span></label>
+            <select id="allowanceType" required>
+              <option value="" selected disabled>-- Piliin ang Allowance Type --</option>
+            </select>
+          </div>
+
+          <!-- Amount -->
+          <div class="form-group">
+            <label for="amount">Halaga (PHP) <span class="req">*</span></label>
+            <input type="number" id="amount" step="0.01" min="1" placeholder="0.00" required />
+          </div>
+
+          <!-- Account Recipient Type -->
+          <div class="form-group">
+            <label for="recipientType">Paraan ng Pag-upload <span class="req">*</span></label>
+            <select id="recipientType" required>
+              <option value="" selected disabled>-- Piliin kung kanino ia-upload --</option>
+              <option value="Direct to Kapwa">Direct to Kapwa (Sariling BDO Account)</option>
+              <option value="c/o Another Kapwa">c/o Another Kapwa (Ipapadaan sa ibang Kapwa)</option>
+            </select>
+          </div>
+
+          <!-- Conditional Field: Account Holder Name (Only if c/o Another Kapwa) -->
+          <div id="accountHolderGroup" class="form-group hidden">
+            <label for="accountHolderName">Kanino Ipa-upload (Account Holder) <span class="req">*</span></label>
+            <input type="text" id="accountHolderName" list="kapwaList" placeholder="-- Piliin o i-type ang pangalan --" autocomplete="off" />
+          </div>
+
+          <!-- Receipt Attachment -->
+          <div class="form-group form-group-wide">
+            <label for="receiptFile">Resibo / Attachment (Image o PDF) <span id="receiptReqStar" class="req">*</span></label>
+            <input type="file" id="receiptFile" accept="image/*,.pdf" required />
+            <small id="receiptFileHint" class="field-hint">Automatic nire-rename at sine-save sa Google Drive archive.</small>
+          </div>
+
+          <div class="form-actions form-group-wide">
+            <button type="reset" id="btnResetForm" class="btn btn-secondary">I-clear ang Form</button>
+            <button type="submit" id="btnSubmitRequest" class="btn btn-primary">I-submit para sa Central PIO Audit</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TRANSACTIONS TABLE & BATCH WORKFLOW -->
+      <section class="card table-section">
+        <div class="card-header table-header-flex">
+          <div>
+            <h3>📋 Master List ng Allowance Requests</h3>
+            <p class="card-subtitle">I-filter, i-check ang resibo, at gawin ang batch audit o batch upload.</p>
+          </div>
+
+          <div class="table-controls">
+            <input type="text" id="searchInput" class="control-input" placeholder="🔍 Hanapin (Control ID, Kapwa, Batch Ref)..." />
+            <select id="filterStatus" class="control-input">
+              <option value="ALL">Lahat ng Status</option>
+              <option value="For Central PIO Audit">For Central PIO Audit</option>
+              <option value="Approved for Upload">Approved for Upload</option>
+              <option value="Uploaded">Uploaded</option>
+              <option value="Returned / Rejected">Returned / Rejected</option>
+            </select>
+            <select id="filterBranch" class="control-input">
+              <option value="ALL">Lahat ng Branch / Tilap</option>
+            </select>
+            <button type="button" id="btnRefreshData" class="btn btn-secondary btn-sm" title="Refresh Data">
+              🔄 Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- CONTEXTUAL BATCH ACTION BAR (Visible when checkboxes are selected) -->
+        <div id="batchActionBar" class="batch-bar hidden">
+          <div class="batch-info">
+            <strong id="selectedCount">0</strong> item(s) ang napili &bull; Total: <strong id="selectedTotalAmount">₱0.00</strong>
+          </div>
+          <div class="batch-buttons">
+            <!-- Central PIO / Admin Batch Controls -->
+            <button type="button" id="btnBatchApprove" class="btn btn-success btn-sm hidden">
+              ✅ Approve Selected for Upload
+            </button>
+            <button type="button" id="btnBatchReturn" class="btn btn-danger btn-sm hidden">
+              ↩ Return Selected to HR
+            </button>
+            <!-- Payroll / Admin Batch Controls -->
+            <button type="button" id="btnBatchPayrollUpload" class="btn btn-primary btn-sm hidden">
+              💳 Mark Selected as Uploaded
+            </button>
+          </div>
+        </div>
+
+        <!-- DATA TABLE -->
+        <div class="table-responsive">
+          <table class="data-table" id="requestsTable">
+            <thead>
+              <tr>
+                <th class="col-check"><input type="checkbox" id="selectAllCheckbox" title="Select All Visible" /></th>
+                <th>Control ID</th>
+                <th>Petsa</th>
+                <th>Kapwa Name</th>
+                <th>Branch / Tilap</th>
+                <th>Allowance Type</th>
+                <th>Amount</th>
+                <th>Recipient Account</th>
+                <th>Status</th>
+                <th>Upload / Audit Info</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="requestsTableBody">
+              <tr>
+                <td colspan="11" class="empty-state">Naglo-load ng records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- INTERNAL CONTROL FOOTER -->
+    <footer class="app-footer">
+      <p>
+        <em>
+          <span class="highlight-burgundy">Pag-iwas at pagputol sa katiwalian</span> &bull;
+          <span class="highlight-burgundy">Pag-taguyod sa sistema ng internal control</span> &bull;
+          <span class="highlight-burgundy">Pag-alaga sa reputasyon ng kompanya</span> &bull;
+          <span class="highlight-burgundy">Pag-turo sa tamang palakad sa Kapwa</span>
+        </em>
+      </p>
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       3. MODALS
+       ======================================================================= -->
+
+  <!-- MODAL A: RECEIPT & TRANSACTION DETAILS VIEWER -->
+  <div id="detailsModal" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="modalDetailTitle">Transaction Details</h3>
+        <button type="button" class="modal-close" data-close-modal="detailsModal">&times;</button>
+      </div>
+      <div class="modal-body details-grid">
+        <div class="details-info" id="modalDetailContent"></div>
+        <div class="details-receipt">
+          <h4>📎 Attachment / Resibo</h4>
+          <div id="receiptPreviewContainer" class="receipt-frame-box"></div>
+          <a id="receiptExternalLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary btn-sm btn-block">
+            ↗ Buksan sa Google Drive (New Tab)
+          </a>
+        </div>
+      </div>
+      <div class="modal-footer" id="modalDetailActions"></div>
+    </div>
+  </div>
+
+  <!-- MODAL B: CENTRAL PIO AUDIT DECISION (APPROVE / RETURN) -->
+  <div id="auditModal" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="auditModalTitle">Central PIO Audit Action</h3>
+        <button type="button" class="modal-close" data-close-modal="auditModal">&times;</button>
+      </div>
+      <form id="auditDecisionForm">
+        <div class="modal-body">
+          <p id="auditModalSummary" class="modal-desc"></p>
+          <div class="form-group">
+            <label for="auditRemarks">Audit Remarks / Notes <span id="remarksReqStar" class="req hidden">*</span></label>
+            <textarea id="auditRemarks" rows="3" placeholder="Ilagay ang audit remarks o dahilan kung ibabalik sa HR..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="auditModal">Kanselahin</button>
+          <button type="submit" id="btnConfirmAudit" class="btn btn-primary">Kumpirmahin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL C: PAYROLL BATCH UPLOAD CONFIRMATION -->
+  <div id="payrollModal" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>💳 Kumpirmahin ang Payroll Upload</h3>
+        <button type="button" class="modal-close" data-close-modal="payrollModal">&times;</button>
+      </div>
+      <form id="payrollUploadForm">
+        <div class="modal-body">
+          <p id="payrollModalSummary" class="modal-desc"></p>
+          <div class="form-group">
+            <label for="uploadDate">Upload Date <span class="req">*</span></label>
+            <input type="date" id="uploadDate" required />
+          </div>
+          <div class="form-group">
+            <label for="batchRefNo">Batch Reference Number <span class="req">*</span></label>
+            <input type="text" id="batchRefNo" placeholder="Hal. BDO-BATCH-20261208-01" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="payrollModal">Kanselahin</button>
+          <button type="submit" class="btn btn-primary">I-save ang Upload Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL D: DUPLICATE WARNING ALERT -->
+  <div id="duplicateModal" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-header modal-header-warn">
+        <h3>⚠️ Babala: Posibleng Duplicate Request</h3>
+        <button type="button" class="modal-close" data-close-modal="duplicateModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="duplicateWarningText"></p>
+        <p class="modal-desc">Sigurado ka bang bagong transaction ito at hindi doble ng naunang request?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="duplicateModal">Huwag Ituloy (Cancel)</button>
+        <button type="button" id="btnForceSubmit" class="btn btn-primary">Oo, Bagong Request Ito (Proceed)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL E: PROFIT SHARING EXPENSE SUMMARY -->
+  <div id="summaryModal" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>📊 Profit Sharing Expense Summary (Uploaded Only)</h3>
+        <button type="button" class="modal-close" data-close-modal="summaryModal">&times;</button>
+      </div>
+      <div class="modal-body" id="summaryModalContent"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="summaryModal">Isara</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL F: IMMUTABLE AUDIT TRAIL LOGS -->
+  <div id="auditTrailModal" class="modal hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>🛡️ Immutable Audit Trail Logs</h3>
+        <button type="button" class="modal-close" data-close-modal="auditTrailModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <input type="text" id="auditLogSearch" class="control-input" placeholder="🔍 I-filter gamit ang Control ID, User, o Action..." />
+        </div>
+        <div class="table-responsive max-h-400">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Control ID</th>
+                <th>Action</th>
+                <th>User (Role)</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="auditTrailTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="auditTrailModal">Isara</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
